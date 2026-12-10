@@ -1203,7 +1203,7 @@ function vmMount(host,D,opt){
   const cv=host.querySelector(".vmmain"),mctx=cv.getContext("2d"),tcv=host.querySelector(".vmtiles"),tctx=tcv.getContext("2d"),G=D.grid,KO=VM_KEYOF();
   let ctx=mctx;const oc=document.createElement("canvas"),octx=oc.getContext("2d");
   const decG=G=>a=>{const o=new Float32Array(a.length);let x=0,y=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];const X=x*G,Y=y*G;o[i]=X;o[i+1]=Y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}o.bb=[x0,y0,x1,y1];return o},dec=decG(G);
-  const L={};for(const k in D.layers)L[k]=D.layers[k].map(f=>Array.isArray(f[0])?f.map(dec):dec(f));
+  const L={};for(const k in D.layers)L[k]=k==="contL"?D.layers[k]:D.layers[k].map(f=>Array.isArray(f[0])?f.map(dec):dec(f));   /* contL 是 [x 米, y 米, 海拔]，不是编码路径 */
   const LAB=(D.labels||[]).map(l=>({x:l[0]*G,y:l[1]*G,t:l[2],k:l[3],v:l[4]}));
   /* 子景点：只用书里有的条目；父条目在缩小时单独显示 */
   const par=D.parent,pk=KO[par.id]||opt.key;
@@ -1281,7 +1281,7 @@ function vmMount(host,D,opt){
     polys(L.forest||[],css.forest,css.pedge,0.6);ctx.save();ctx.beginPath();for(const p of L.forest||[])for(const r of p)path(r,true);ctx.clip("evenodd");if(treePat.setTransform){const q=Math.max(0.5,Math.min(2.2,z/900));treePat.setTransform(new DOMMatrix([q,0,0,q,tx%(22*q),ty%(22*q)]))}ctx.fillStyle=treePat;ctx.fillRect(0,0,W,H);ctx.restore();
     polys(L.park||[],css.park,css.pedge,0.6);
     if(L.cont||L.contI){ctx.globalAlpha=0.55;lines(L.cont||[],"#a0784a",0.7);lines(L.contI||[],"#8a5f33",1.4);ctx.globalAlpha=1;
-      if(L.contL){ctx.font="600 10px sans-serif";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle=css.halo;ctx.fillStyle="#7a5229";for(const [x,y,v] of L.contL){const X=x*sc+tx,Y=ty-y*sc;if(X<0||X>W||Y<0||Y>H)continue;ctx.strokeText(v+" 米",X,Y+3);ctx.fillText(v+" 米",X,Y+3)}ctx.textAlign="start"}}   /* 等高线（v2.21）：细线每 50 米，粗线每 250 米并标海拔 */
+      if(L.contL){ctx.font="600 10px sans-serif";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle=css.halo;ctx.fillStyle="#7a5229";const cb=[];for(const [x,y,v] of L.contL){const X=x*sc+tx,Y=ty-y*sc;if(X<0||X>W||Y<0||Y>H)continue;if(cb.some(([a,b])=>Math.abs(a-X)<70&&Math.abs(b-Y)<26))continue;cb.push([X,Y]);ctx.strokeText(v+" 米",X,Y+3);ctx.fillText(v+" 米",X,Y+3)}ctx.textAlign="start"}}   /* 等高线（v2.21）：细线每 50 米，粗线每 250 米并标海拔 */
     lines(L.stream||[],css.water,Math.max(1.5,2*k));
     ctx.beginPath();for(const p of L.water||[])for(const r of p)path(r,true);ctx.fillStyle=css.water;ctx.fill("evenodd");ctx.strokeStyle=css.wedge;ctx.lineWidth=1;ctx.stroke();
     if(L.admin)lines(L.admin,css.muted,1.1,[6,4]);if(L.border){lines(L.border,css.card,Math.max(3,4*k));lines(L.border,css.navy,Math.max(1.4,1.8*k))}   // 国境线：实线
